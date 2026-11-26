@@ -1,15 +1,21 @@
-import { StyleSheet, ScrollView, View } from "react-native";
+import { StyleSheet, ScrollView, View, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import AppBar from "../components/AppBar";
 import HeroCard from "../components/HeroCard";
-import StatusBanner from "../components/StatusBanner";
-import BookRow from "../components/BookRow";
+import ActionTile from "../components/ActionTile";
+import Button from "../components/Button";
 import { useApp } from "../context/AppContext";
-import { formatPrice } from "../data/mockBooks";
 import { colors } from "../theme/colors";
 
-export default function IndexScreen() {
-  const { inventory } = useApp();
+export default function WelcomeScreen() {
+  const router = useRouter();
+  const { logout } = useApp();
+
+  const handleGuestSearch = () => {
+    logout();
+    router.push("/(buyer)/search");
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -18,22 +24,31 @@ export default function IndexScreen() {
         <HeroCard
           eyebrow="BookGali"
           title={"Your next book,\nin a local shop."}
-          subtitle="Foundation, theme tokens, static catalog and UI kit ready for navigation."
+          subtitle="Find a title, compare prices and see where to pick it up."
         />
-        <StatusBanner
-          text="Commit 1 verified: Navy & Terracotta UI components loaded."
-          tone="success"
+
+        <ActionTile
+          icon="search-outline"
+          title="Search as a guest"
+          subtitle="Browse local listings without an account."
+          onPress={handleGuestSearch}
         />
-        <View style={styles.list}>
-          {inventory.map((item) => (
-            <BookRow
-              key={item.id}
-              book={item}
-              metaText={formatPrice(item.p) + " · In stock"}
-              onPress={() => {}}
-            />
-          ))}
+
+        <View style={styles.group}>
+          <Text style={styles.groupTitle}>Have a BookGali account?</Text>
         </View>
+
+        <Button
+          label="Log in"
+          variant="ghost"
+          onPress={() => router.push("/(auth)/login")}
+          style={styles.btnGap}
+        />
+        <Button
+          label="Create an account"
+          variant="ghost"
+          onPress={() => router.push("/(auth)/role")}
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -48,7 +63,16 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 32,
   },
-  list: {
-    marginTop: 6,
+  group: {
+    marginTop: 22,
+    marginBottom: 12,
+  },
+  groupTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: colors.ink,
+  },
+  btnGap: {
+    marginBottom: 10,
   },
 });
